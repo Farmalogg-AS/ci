@@ -32,6 +32,12 @@ Anything repo- or environment-specific, including credentials, is passed in as i
   authenticated Maven repository (e.g. GitHub Packages) to resolve dependencies from.
 - `.github/actions/deploy-container-app` — logs in to Azure and the container registry, builds and pushes a
   Docker image tagged with the commit hash, and deploys it to an Azure Container App.
+- `.github/actions/kotlin-static-analysis` — runs detekt and ktlint on the Kotlin files changed since a base
+  commit, and reports the findings the changes add as warning annotations (GitHub shows the first 10) and in the job
+  summary. It never fails on findings. detekt findings a file already had at the base commit aren't reported, even if
+  their lines moved; every ktlint finding in a changed file is. The action holds the shared detekt config
+  (`detekt.yml`), and the script that does the work (`report-new-findings.sh`), which developers and AI agents also
+  run locally (see [Running the static analysis locally](#running-the-static-analysis-locally)).
 
 The tag actions share scripts in `.github/actions/lib/` for their annotations. `describe-changes.sh` lists the
 changes, grouping commits by their `<type>: <description>` subject: `feat`, `fix`, `perf` and `vis` commits are
@@ -112,13 +118,35 @@ for how to make and release changes.
     resource_group: <resource group>
 ```
 
-The git actions (all but `setup-java-maven` and `deploy-container-app`) expect the calling job's checkout
-step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions also need
-`permissions: contents: write` to push the tag. `sync-release-branches` pushes with `push_token` instead,
+```yaml
+# Run on pull_request
+- uses: actions/checkout@v7
+
+- name: Report new Kotlin static analysis findings
+  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.14
+  with:
+    base_ref: ${{ github.event.pull_request.base.sha }}
+```
+
+The git actions (all but `setup-java-maven`, `deploy-container-app` and `kotlin-static-analysis`) expect the
+calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
+also need `permissions: contents: write` to push the tag. `sync-release-branches` pushes with `push_token` instead,
 because pushes made with `GITHUB_TOKEN` don't trigger the release branches' own workflows.
 
 Only steps that are the same in several repos live here. Triggers, choosing which environment to deploy to,
 the build command itself, and when to tag stay in each project's own workflow files.
+
+## Running the static analysis locally
+
+Install detekt, ktlint and jq (`brew install detekt ktlint jq`), then run the script from a Kotlin repo, with the
+branch your changes are based on:
+
+```
+../ci/.github/actions/kotlin-static-analysis/report-new-findings.sh origin/release/v2.4
+```
+
+It prints the new findings in the files changed since that branch, including uncommitted and untracked files, and
+exits 1 if there are any. It runs `detekt` and `ktlint` from `PATH`, or the commands in `$DETEKT` and `$KTLINT`.
 
 ## Scripts
 

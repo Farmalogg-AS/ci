@@ -3,6 +3,12 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.14
+
+- `kotlin-static-analysis` — new. Runs detekt and ktlint on the Kotlin files a pull request changes, and reports the
+  findings it adds as warning annotations and in the job summary, without failing the check. Holds the shared detekt
+  config and the script that developers and AI agents run locally.
+
 ## v0.13
 
 - `sync-release-branches` — replaces `sync-main-into-releases`. Merges the pushed branch into the next active

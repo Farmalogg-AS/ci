@@ -1,0 +1,54 @@
+name: Report new Kotlin static analysis findings
+description: >
+  Runs detekt and ktlint on the Kotlin files changed since a base commit, and reports the findings the changes add as
+  warning annotations and in the job summary. detekt findings a file already had at the base commit aren't reported.
+  Never fails on findings, only when the tools can't run. Needs the repo checked out, and Java and jq on the runner
+  (GitHub-hosted Ubuntu runners have both).
+
+inputs:
+  base_ref:
+    description: >
+      Commit to compare with, e.g. github.event.pull_request.base.sha. Fetched if the checkout doesn't have it.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Fetch the base commit
+      shell: bash
+      env:
+        BASE_REF: ${{ inputs.base_ref }}
+      run: git cat-file -e "$BASE_REF^{commit}" 2>/dev/null || git fetch --quiet --no-tags --depth=1 origin "$BASE_REF"
+
+    - name: Cache detekt and ktlint
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/kotlin-static-analysis
+        key: kotlin-static-analysis-detekt-1.23.8-ktlint-1.8.0
+
+    - name: Download detekt and ktlint
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p ~/.cache/kotlin-static-analysis
+        cd ~/.cache/kotlin-static-analysis
+        curl -sSLf -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+        curl -sSLf -o ktlint https://github.com/pinterest/ktlint/releases/download/1.8.0/ktlint
+        sha256sum --check --strict <<'SHA256'
+        2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar
+        a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75  ktlint
+        SHA256
+        chmod +x ktlint
+
+    - name: Report new findings
+      shell: bash
+      env:
+        BASE_REF: ${{ inputs.base_ref }}
+      run: |
+        export DETEKT="java -jar $HOME/.cache/kotlin-static-analysis/detekt.jar"
+        export KTLINT="$HOME/.cache/kotlin-static-analysis/ktlint"
+        status=0
+        bash "$GITHUB_ACTION_PATH/report-new-findings.sh" --github "$BASE_REF" || status=$?
+        # 1 means there are new findings, which are reported but don't fail the check.
+        [[ $status -le 1 ]]
