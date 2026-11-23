@@ -16,12 +16,6 @@ inputs:
   registry_password:
     description: "Container registry password. Pass it from a secret"
     required: true
-  acr_name:
-    description: >
-      Name of the Azure Container Registry. Defaults to registry_username, which is the registry's name when
-      logging in with its admin user.
-    required: false
-    default: ""
   image_name:
     description: "Image repository within the registry, typically the app name"
     required: true
@@ -50,11 +44,12 @@ runs:
         creds: ${{ inputs.azure_credentials }}
 
     - name: Log in to the container registry
-      uses: azure/docker-login@v2
-      with:
-        login-server: ${{ inputs.registry_login_server }}
-        username: ${{ inputs.registry_username }}
-        password: ${{ inputs.registry_password }}
+      shell: bash
+      env:
+        REGISTRY: ${{ inputs.registry_login_server }}
+        REGISTRY_USERNAME: ${{ inputs.registry_username }}
+        REGISTRY_PASSWORD: ${{ inputs.registry_password }}
+      run: echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
 
     - name: Build and push the image, tagged with the commit hash
       id: image
@@ -70,9 +65,11 @@ runs:
         echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
     - name: Deploy to Azure Container Apps
-      uses: azure/container-apps-deploy-action@v2
-      with:
-        acrName: ${{ inputs.acr_name || inputs.registry_username }}
-        containerAppName: ${{ inputs.container_app_name }}
-        resourceGroup: ${{ inputs.resource_group }}
-        imageToDeploy: ${{ steps.image.outputs.image }}
+      shell: bash
+      env:
+        CONTAINER_APP_NAME: ${{ inputs.container_app_name }}
+        RESOURCE_GROUP: ${{ inputs.resource_group }}
+        IMAGE: ${{ steps.image.outputs.image }}
+      run: |
+        az containerapp update --name "$CONTAINER_APP_NAME" --resource-group "$RESOURCE_GROUP" --image "$IMAGE" \
+          --output none

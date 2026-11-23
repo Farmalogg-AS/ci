@@ -8,6 +8,13 @@ Notable changes to the shared actions/scripts here, per version tag. Consuming r
 - `kotlin-static-analysis` — new. Runs detekt and ktlint on the Kotlin files a pull request changes, and reports the
   findings it adds as warning annotations and in the job summary, without failing the check. Holds the shared detekt
   config and the script that developers and AI agents run locally.
+- `deploy-container-app` — logs in to the registry with `docker login`, and deploys with `az containerapp update`,
+  instead of `azure/docker-login@v2` and `azure/container-apps-deploy-action@v2`. Those run on Node 20 and 16, which
+  GitHub forces onto Node 24 with a deprecation warning, and have no newer version. Deploying without the
+  `containerapp` preview extension also drops its warnings. Removes the `acr_name` input, which the deploy no longer
+  used.
+
+Consuming repos don't need to change anything, since none of them pass `acr_name`.
 
 ## v0.13
 
