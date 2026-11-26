@@ -3,6 +3,16 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.15
+
+- `compute-release-tag` — new `version` input, which tags that version (e.g. `2.3.1`) instead of bumping, so
+  several repos can get the same one. It must be higher than the latest prod tag, and can't be combined with `bump`.
+  New `dry_run` input, which only computes and checks the tag, so a workflow can fail on a bad `version` before it
+  deploys.
+
+Consuming repos don't need to change anything. To use `version`, add it as a `workflow_dispatch` input, pass it
+to `compute-release-tag`, and add a `dry_run` step before the deploy (see [README.md](README.md#usage)).
+
 ## v0.14
 
 - `kotlin-static-analysis` — new. Runs detekt and ktlint on the Kotlin files a pull request changes, and reports the

@@ -5,7 +5,9 @@ description: >
   from main since the last tag, release/vX.Y was just merged into main (shipped) => minor, resetting the patch
   to 0. Otherwise it's a hotfix already on main => patch is incremented instead. This doesn't depend on the
   merge commit's message, but it needs a real merge: a squash or rebase merge leaves the QA-tagged commits
-  off main. The "bump" input can force either choice.
+  off main. The "bump" input can force either choice, and the "version" input sets the version itself, e.g. to
+  give several repos the same one. With "dry_run", it only computes and checks the tag, so a caller can fail
+  before deploying.
   Tags live under the prod/ namespace (refs/tags/prod/...), separate from the qa/ namespace used for
   QA pre-release tags. The tag annotation records the previous tag, why it bumped as it did, the image, the
   trigger, a link to the run, and the changes since the previous tag.
@@ -15,6 +17,16 @@ inputs:
     description: 'Optional override: "minor" or "patch". Leave empty to auto-detect from merge history.'
     required: false
     default: ""
+  version:
+    description: >
+      Optional override: the version to tag, e.g. "2.3.1", instead of bumping. It must be higher than the latest
+      prod tag. Can't be combined with "bump".
+    required: false
+    default: ""
+  dry_run:
+    description: 'If "true", computes and checks the tag and outputs its name, without creating or pushing it.'
+    required: false
+    default: "false"
   image:
     description: >
       The deployed container image, e.g. deploy-container-app's image output. Recorded in the tag annotation if
@@ -24,7 +36,7 @@ inputs:
 
 outputs:
   tag_name:
-    description: "The tag that was created, e.g. prod/v2.3.0"
+    description: "The tag that was created, or would be with dry_run, e.g. prod/v2.3.0"
     value: ${{ steps.tag.outputs.tag_name }}
 
 runs:
@@ -34,6 +46,8 @@ runs:
       shell: bash
       env:
         IMAGE: ${{ inputs.image }}
+        VERSION: ${{ inputs.version }}
+        DRY_RUN: ${{ inputs.dry_run }}
       run: |
         # Latest final release tag (prod/vX.Y.Z — QA pre-release tags live under the separate qa/ namespace)
         LATEST_TAG=$(git tag --list "prod/v*.*.*" | sort -V | tail -1)
@@ -46,6 +60,21 @@ runs:
 
         BUMP="${{ inputs.bump }}"
         REASON="set manually"
+
+        if [ -n "$VERSION" ]; then
+            fail() { echo "::error::$1"; exit 1; }
+            [ -z "$BUMP" ] || fail 'Set either "bump" or "version", not both.'
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The version must look like 2.3.1, not \"$VERSION\"."
+            git rev-parse -q --verify "refs/tags/prod/v$VERSION" >/dev/null && fail "prod/v$VERSION already exists."
+            [ -z "$LATEST_TAG" ] || [ "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" = "$VERSION" ] ||
+                fail "The version must be higher than the latest tag, $LATEST_TAG."
+            MAJOR="${VERSION%%.*}"
+            REST="${VERSION#*.}"
+            MINOR="${REST%%.*}"
+            PATCH="${REST#*.}"
+            BUMP="none"
+            REASON="version set manually"
+        fi
 
         if [ -z "$BUMP" ]; then
             # Auto-detect: find the highest release whose QA tags became reachable since the last tag. QA
@@ -84,11 +113,17 @@ runs:
             # Manual override with no detected release: just increment the minor.
             [ -z "${MERGED_XY:-}" ] && MINOR=$(( MINOR + 1 ))
             PATCH=0
-        else
+        elif [ -z "$VERSION" ]; then
             PATCH=$(( PATCH + 1 ))
         fi
 
         TAG_NAME="prod/v${MAJOR}.${MINOR}.${PATCH}"
+
+        if [ "$DRY_RUN" = "true" ]; then
+            echo "Next tag: $TAG_NAME (bump: $BUMP, $REASON)"
+            echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+        fi
 
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
