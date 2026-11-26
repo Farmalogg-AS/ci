@@ -9,8 +9,9 @@ this repo: other repos run these actions by version tag, so every tag is a publi
 - Keep actions generic: no steps specific to one repo (see [README.md](README.md)), and, since this repo is
   public, no secrets or infrastructure names (registries, resource groups, app names, package URLs). Take
   those as inputs; callers pass secrets from their own `secrets` context.
-- Update [README.md](README.md) and add an entry under the upcoming version in [CHANGELOG.md](CHANGELOG.md) in
-  the same commit as the change, so every tagged commit documents itself.
+- When you change what an action does (its steps, inputs or outputs), update [README.md](README.md) and add an
+  entry under the upcoming version in [CHANGELOG.md](CHANGELOG.md) in the same commit, so every tagged commit
+  documents itself.
 - In the changelog entry, call out anything consuming repos must change when they bump to that version (e.g. a
   new required input, or a changed tag format).
 - To try out a change before releasing it, point a consuming repo's feature branch at your branch or commit
