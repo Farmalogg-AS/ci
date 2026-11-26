@@ -52,7 +52,7 @@ for how to make and release changes.
 
 ```yaml
 - name: Create QA tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.15
   with:
     release_branch: ${{ vars.QA_RELEASE_BRANCH }}
 ```
@@ -60,7 +60,7 @@ for how to make and release changes.
 ```yaml
 # Right after checkout, so a bad version fails before the deploy.
 - name: Check the release tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.15
   with:
     bump: ${{ inputs.bump != 'auto' && inputs.bump || '' }}
     version: ${{ inputs.version }}
@@ -69,7 +69,7 @@ for how to make and release changes.
 # ... build and deploy, e.g. with deploy-container-app as step "deploy" ...
 
 - name: Create release tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.15
   with:
     bump: ${{ inputs.bump != 'auto' && inputs.bump || '' }} # auto-detects minor/patch when empty
     version: ${{ inputs.version }} # optional, e.g. 2.3.1, instead of bumping
@@ -79,13 +79,13 @@ for how to make and release changes.
 ```yaml
 - name: Resolve which branch is actually under QA testing
   id: qa_base
-  uses: Farmalogg-AS/ci/.github/actions/resolve-qa-base-ref@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/resolve-qa-base-ref@v0.15
   with:
     qa_release_branch: ${{ vars.QA_RELEASE_BRANCH }}
 
 - name: Merge active longtest/* branches (ephemeral, not pushed)
   id: longtest
-  uses: Farmalogg-AS/ci/.github/actions/merge-longtest-branches@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/merge-longtest-branches@v0.15
 
 # ... build and deploy, e.g. with deploy-container-app as step "deploy" ...
 
@@ -94,7 +94,7 @@ for how to make and release changes.
   run: git checkout --detach "${{ steps.qa_base.outputs.base_sha }}"
 
 - name: Create QA tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.15
   with:
     release_branch: ${{ steps.qa_base.outputs.base_ref }}
     longtest_branches: ${{ steps.longtest.outputs.merged }} # optional, listed in the tag annotation
@@ -104,14 +104,14 @@ for how to make and release changes.
 ```yaml
 # Run on pushes to main and release/v*
 - name: Sync into the next release branch
-  uses: Farmalogg-AS/ci/.github/actions/sync-release-branches@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/sync-release-branches@v0.15
   with:
     push_token: ${{ secrets.SYNC_RELEASE_BRANCHES_PAT }} # a PAT/App token, NOT the default GITHUB_TOKEN
 ```
 
 ```yaml
 - name: Set up Java and Maven
-  uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
   with:
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
@@ -120,7 +120,7 @@ for how to make and release changes.
 
 ```yaml
 - name: Deploy to Azure Container Apps
-  uses: Farmalogg-AS/ci/.github/actions/deploy-container-app@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/deploy-container-app@v0.15
   with:
     azure_credentials: ${{ secrets.AZURE_CREDENTIALS }}
     registry_login_server: ${{ vars.REGISTRY_LOGIN_SERVER }}
@@ -136,7 +136,7 @@ for how to make and release changes.
 - uses: actions/checkout@v7
 
 - name: Report new Kotlin static analysis findings
-  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.14
+  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.15
   with:
     base_ref: ${{ github.event.pull_request.base.sha }}
 ```
