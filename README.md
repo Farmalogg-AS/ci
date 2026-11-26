@@ -144,7 +144,9 @@ for how to make and release changes.
 The git actions (all but `setup-java-maven`, `deploy-container-app` and `kotlin-static-analysis`) expect the
 calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
 also need `permissions: contents: write` to push the tag. `sync-release-branches` pushes with `push_token` instead,
-because pushes made with `GITHUB_TOKEN` don't trigger the release branches' own workflows.
+because pushes made with `GITHUB_TOKEN` don't trigger the release branches' own workflows. The token needs
+Contents and Workflows write access (the `repo` and `workflow` scopes on a classic PAT); without Workflows, GitHub
+rejects any sync that brings workflow-file changes the target branch doesn't have yet.
 
 Only steps that are the same in several repos live here. Triggers, choosing which environment to deploy to,
 the build command itself, and when to tag stay in each project's own workflow files.

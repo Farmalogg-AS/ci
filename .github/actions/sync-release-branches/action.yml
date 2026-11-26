@@ -9,8 +9,9 @@ description: >
 inputs:
   push_token:
     description: >
-      Token for `git push`, with contents:write. Must be a PAT or GitHub App token, since pushes made with
-      GITHUB_TOKEN don't trigger the target's workflows.
+      Token for `git push`, with contents:write and workflows:write. Must be a PAT or GitHub App token, since
+      pushes made with GITHUB_TOKEN don't trigger the target's workflows. Without workflows:write, GitHub rejects
+      any merge that brings workflow-file changes the target branch doesn't have yet.
     required: true
 
 runs:
