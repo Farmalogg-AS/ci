@@ -45,6 +45,13 @@ The tag actions share scripts in `.github/actions/lib/` for their annotations. `
 changes, grouping commits by their `<type>: <description>` subject: `feat`, `fix`, `perf` and `vis` commits are
 listed, other types only counted.
 
+## Workflows
+
+- `.github/workflows/maven-verify.yml` — a reusable workflow that checks out the calling repo and runs
+  `mvn verify`, which builds it and runs its tests, under Spring's default profile like a local run. The Kotlin
+  repos with tests run it on pull requests, so a failing test shows up before the merge rather than in the next
+  deploy. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
+
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version tag, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to make and release changes.
 
@@ -141,6 +148,17 @@ for how to make and release changes.
     base_ref: ${{ github.event.pull_request.base.sha }}
 ```
 
+```yaml
+# A job, not a step. Run on pull_request
+test:
+  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.16
+  with:
+    maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
+  secrets:
+    maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
+    maven_repository_password: ${{ secrets.GH_PACKAGES_TOKEN }}
+```
+
 The git actions (all but `setup-java-maven`, `deploy-container-app` and `kotlin-static-analysis`) expect the
 calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
 also need `permissions: contents: write` to push the tag. `sync-release-branches` pushes with `push_token` instead,
@@ -148,8 +166,8 @@ because pushes made with `GITHUB_TOKEN` don't trigger the release branches' own 
 Contents and Workflows write access (the `repo` and `workflow` scopes on a classic PAT); without Workflows, GitHub
 rejects any sync that brings workflow-file changes the target branch doesn't have yet.
 
-Only steps that are the same in several repos live here. Triggers, choosing which environment to deploy to,
-the build command itself, and when to tag stay in each project's own workflow files.
+Only steps and jobs that are the same in several repos live here. Triggers, choosing which environment to deploy
+to, the deploy's build command, and when to tag stay in each project's own workflow files.
 
 ## Running the static analysis locally
 

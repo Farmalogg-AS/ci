@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.16
+
+- `maven-verify.yml` — new reusable workflow, which checks out the calling repo and runs `mvn verify`, so a
+  repo can run its tests on pull requests without its own copy of the job. It skips Dependabot's pull requests.
+
+Consuming repos don't need to change anything. To run the tests on pull requests, add a job that calls it to
+`check.pr.yml` (see [README.md](README.md#usage)).
+
 ## v0.15
 
 - `compute-release-tag` — new `version` input, which tags that version (e.g. `2.3.1`) instead of bumping, so

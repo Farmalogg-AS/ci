@@ -1,0 +1,44 @@
+name: Maven verify
+
+# Reusable workflow: checks out the calling repo and runs `mvn verify`, which builds it and runs its tests.
+# The tests run under Spring's default profile, like a local run. A deploy sets its environment's profile instead.
+on:
+  workflow_call:
+    inputs:
+      maven_repository_url:
+        description: >
+          Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
+          Leave empty if no extra repository is needed.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      maven_repository_username:
+        description: "Username for that repository"
+        required: false
+      maven_repository_password:
+        description: "Password or token for that repository"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Dependabot's runs can't read the repo's secrets, which a repo that depends on a private package needs.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # By tag, since a reusable workflow can't use this repo's actions by path.
+      - name: Set up Java and Maven
+        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
+        with:
+          maven_repository_url: ${{ inputs.maven_repository_url }}
+          maven_repository_username: ${{ secrets.maven_repository_username }}
+          maven_repository_password: ${{ secrets.maven_repository_password }}
+
+      - name: Run the Maven verify phase
+        run: mvn --batch-mode --update-snapshots verify

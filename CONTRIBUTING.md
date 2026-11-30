@@ -14,6 +14,9 @@ this repo: other repos run these actions by version tag, so every tag is a publi
   documents itself.
 - In the changelog entry, call out anything consuming repos must change when they bump to that version (e.g. a
   new required input, or a changed tag format).
+- `maven-verify.yml` uses `setup-java-maven` by version tag, since a reusable workflow can't use this repo's
+  actions by path. So a change to `setup-java-maven` reaches `maven-verify.yml` only after its release, when
+  Dependabot bumps that tag, and reaches the calling repos only in the ci release after that.
 - To try out a change before releasing it, point a consuming repo's feature branch at your branch or commit
   (`uses: Farmalogg-AS/ci/.github/actions/<action>@<branch-or-sha>`), and switch it back to a version tag before
   merging.
