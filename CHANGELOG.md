@@ -3,6 +3,13 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.19
+
+- `kotlin-static-analysis` — detekt's `ReturnCount` rule is off, so functions with several early returns, such as
+  validators that return on each failed check, are no longer reported.
+
+Consuming repos don't need to change anything.
+
 ## v0.18
 
 - `maven-verify.yml` — with `scan_image`, the scan now runs in its own `scan` job, after `verify` and on the jar it
