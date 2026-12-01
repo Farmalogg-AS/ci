@@ -14,9 +14,10 @@ this repo: other repos run these actions by version tag, so every tag is a publi
   documents itself.
 - In the changelog entry, call out anything consuming repos must change when they bump to that version (e.g. a
   new required input, or a changed tag format).
-- `maven-verify.yml` uses `setup-java-maven` by version tag, since a reusable workflow can't use this repo's
-  actions by path. So a change to `setup-java-maven` reaches `maven-verify.yml` only after its release, when
-  Dependabot bumps that tag, and reaches the calling repos only in the ci release after that.
+- The reusable workflows use this repo's actions by version tag, since a reusable workflow can't use them by path.
+  So a change to an action reaches a workflow only after its release, when Dependabot bumps that tag, and reaches
+  the calling repos only in the ci release after that. A workflow can start using a new action in the same release
+  by pointing at that release's upcoming tag; it then only works once that tag exists.
 - To try out a change before releasing it, point a consuming repo's feature branch at your branch or commit
   (`uses: Farmalogg-AS/ci/.github/actions/<action>@<branch-or-sha>`), and switch it back to a version tag before
   merging.

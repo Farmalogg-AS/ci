@@ -5,6 +5,13 @@ name: Maven verify
 on:
   workflow_call:
     inputs:
+      scan_image:
+        description: >
+          Also build the repo's Docker image after the tests, and fail on known HIGH or CRITICAL vulnerabilities in it
+          that have a fix (see the scan-image action).
+        type: boolean
+        required: false
+        default: false
       maven_repository_url:
         description: >
           Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
@@ -42,3 +49,8 @@ jobs:
 
       - name: Run the Maven verify phase
         run: mvn --batch-mode --update-snapshots verify
+
+      # By the tag of the release that adds scan-image, since a reusable workflow can't use this repo's actions by path.
+      - name: Scan the Docker image for vulnerabilities
+        if: inputs.scan_image
+        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17

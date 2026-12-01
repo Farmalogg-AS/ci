@@ -1,0 +1,29 @@
+name: Scan a Docker image for vulnerabilities
+description: >
+  Builds a Docker image from the checkout, without pushing it, and scans it with Trivy for known vulnerabilities in
+  its OS packages and application libraries. Fails on HIGH and CRITICAL ones that have a fixed version, unless the
+  repo's .trivyignore lists them.
+
+inputs:
+  context:
+    description: "Docker build context, relative to the workspace"
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - name: Build the image
+      shell: bash
+      env:
+        BUILD_CONTEXT: ${{ inputs.context }}
+      run: docker build "$BUILD_CONTEXT" -t scan-image:local
+
+    - name: Scan the image
+      # By commit SHA rather than tag: in March 2026 an attacker force-pushed this action's tags to malware.
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        image-ref: scan-image:local
+        severity: HIGH,CRITICAL
+        ignore-unfixed: true
+        exit-code: "1"

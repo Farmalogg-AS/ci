@@ -34,6 +34,9 @@ Anything repo- or environment-specific, including credentials, is passed in as i
   authenticated Maven repository (e.g. GitHub Packages) to resolve dependencies from.
 - `.github/actions/deploy-container-app` — logs in to Azure and the container registry, builds and pushes a
   Docker image tagged with the commit hash, and deploys it to an Azure Container App.
+- `.github/actions/scan-image` — builds the Docker image from the checkout, without pushing it, and scans it with
+  Trivy for known vulnerabilities in its OS packages and application libraries. It fails on HIGH and CRITICAL ones
+  that have a fixed version, unless the repo's `.trivyignore` lists them (one vulnerability ID per line).
 - `.github/actions/kotlin-static-analysis` — runs detekt and ktlint on the Kotlin files changed since a base
   commit, and reports the findings the changes add as warning annotations (GitHub shows the first 10) and in the job
   summary. It never fails on findings. detekt findings a file already had at the base commit aren't reported, even if
@@ -50,7 +53,12 @@ listed, other types only counted.
 - `.github/workflows/maven-verify.yml` — a reusable workflow that checks out the calling repo and runs
   `mvn verify`, which builds it and runs its tests, under Spring's default profile like a local run. The Kotlin
   repos with tests run it on pull requests, so a failing test shows up before the merge rather than in the next
-  deploy. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
+  deploy. With `scan_image`, it then scans the repo's Docker image with `scan-image`. It skips Dependabot's pull
+  requests, since their runs can't read the repo's secrets.
+- `.github/workflows/maven-dependency-submission.yml` — a reusable workflow that resolves the calling repo's full
+  Maven dependency tree, transitive dependencies included, and submits it to GitHub's dependency graph. GitHub
+  otherwise reads only `pom.xml`, so Dependabot alerts would miss the libraries that the declared ones pull in. The
+  repos run it on pushes to `main`, since Dependabot alerts cover the default branch only.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version tag, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to make and release changes.
@@ -149,18 +157,37 @@ for how to make and release changes.
 ```
 
 ```yaml
+# Run on pull_request, after a step that creates any file the Dockerfile copies but the checkout doesn't have
+- name: Scan the Docker image for vulnerabilities
+  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17
+```
+
+```yaml
 # A job, not a step. Run on pull_request
 test:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.16
+  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.17
   with:
+    scan_image: true # optional, also scans the Docker image the Dockerfile builds from the tested build
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
     maven_repository_password: ${{ secrets.GH_PACKAGES_TOKEN }}
 ```
 
-The git actions (all but `setup-java-maven`, `deploy-container-app` and `kotlin-static-analysis`) expect the
-calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
+```yaml
+# A job, not a step. Run on push to main, with permissions: contents: write
+submit-dependencies:
+  uses: Farmalogg-AS/ci/.github/workflows/maven-dependency-submission.yml@v0.17
+  with:
+    directory: . # optional, the Maven project's directory
+    maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
+  secrets:
+    maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
+    maven_repository_password: ${{ secrets.GH_PACKAGES_TOKEN }}
+```
+
+The git actions (all but `setup-java-maven`, `deploy-container-app`, `scan-image` and `kotlin-static-analysis`) expect
+the calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
 also need `permissions: contents: write` to push the tag. `sync-release-branches` pushes with `push_token` instead,
 because pushes made with `GITHUB_TOKEN` don't trigger the release branches' own workflows. The token needs
 Contents and Workflows write access (the `repo` and `workflow` scopes on a classic PAT); without Workflows, GitHub
