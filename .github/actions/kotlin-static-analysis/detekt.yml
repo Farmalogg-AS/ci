@@ -9,6 +9,9 @@ exceptions:
   TooGenericExceptionCaught:
     excludes: ['**/test/**', '**/*Controller.kt']
 style:
+  ReturnCount:
+    # Early returns keep validators flat and readable.
+    active: false
   MagicNumber:
     active: false
   MaxLineLength:
