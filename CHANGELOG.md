@@ -7,9 +7,12 @@ Notable changes to the shared actions/scripts here, per version tag. Consuming r
 
 - `maven-verify.yml` — with `scan_image`, the scan now runs in its own `scan` job, after `verify` and on the jar it
   tested, so a newly published vulnerability fails the scan's check rather than the tests'.
+- `maven-scan.yml` — new reusable workflow, which builds the jar without running the tests, then builds the Docker
+  image and scans it with `scan-image`. For scanning code that's already been tested, e.g. `main` every week.
 
 Consuming repos don't need to change anything. A required status check on the scan would now be named
-`<job> / scan` instead of `<job> / verify`.
+`<job> / scan` instead of `<job> / verify`. To scan `main` without running its tests, call `maven-scan.yml` instead of
+`maven-verify.yml` with `scan_image` (see [README.md](README.md#usage)).
 
 ## v0.17
 

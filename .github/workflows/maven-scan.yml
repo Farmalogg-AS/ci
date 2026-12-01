@@ -1,0 +1,45 @@
+name: Maven scan
+
+# Reusable workflow: builds the calling repo's jar without running the tests, then builds its Docker image from it and
+# scans that with the scan-image action. For scanning code that's already been tested, e.g. main every week.
+on:
+  workflow_call:
+    inputs:
+      maven_repository_url:
+        description: >
+          Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
+          Leave empty if no extra repository is needed.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      maven_repository_username:
+        description: "Username for that repository"
+        required: false
+      maven_repository_password:
+        description: "Password or token for that repository"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # By tag, since a reusable workflow can't use this repo's actions by path.
+      - name: Set up Java and Maven
+        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
+        with:
+          maven_repository_url: ${{ inputs.maven_repository_url }}
+          maven_repository_username: ${{ secrets.maven_repository_username }}
+          maven_repository_password: ${{ secrets.maven_repository_password }}
+
+      - name: Build the jar
+        run: mvn --batch-mode --update-snapshots package -DskipTests
+
+      - name: Scan the Docker image for vulnerabilities
+        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17
