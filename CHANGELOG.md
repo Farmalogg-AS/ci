@@ -8,9 +8,12 @@ Notable changes to the shared actions/scripts here, per version tag. Consuming r
 - `scan-image` — new. Builds the Docker image from the checkout, without pushing it, and scans it with Trivy. It
   fails on HIGH and CRITICAL vulnerabilities that have a fixed version, unless the repo's `.trivyignore` lists them.
 - `maven-verify.yml` — new `scan_image` input, which runs `scan-image` after the tests.
+- `maven-dependency-submission.yml` — new reusable workflow, which submits the repo's full Maven dependency tree to
+  GitHub's dependency graph, so Dependabot alerts cover transitive dependencies too.
 
 Consuming repos don't need to change anything. To scan the image on pull requests, pass `scan_image: true` to
-`maven-verify.yml`, or call `scan-image` from a job that doesn't use it (see [README.md](README.md#usage)).
+`maven-verify.yml`, or call `scan-image` from a job that doesn't use it. To get Dependabot alerts for transitive
+dependencies, call `maven-dependency-submission.yml` on pushes to `main` (see [README.md](README.md#usage)).
 
 ## v0.16
 

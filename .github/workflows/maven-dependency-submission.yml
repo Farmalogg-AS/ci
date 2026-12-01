@@ -1,0 +1,53 @@
+name: Maven dependency submission
+
+# Reusable workflow: resolves the calling repo's full Maven dependency tree, transitive dependencies included, and
+# submits it to GitHub's dependency graph. GitHub otherwise reads only pom.xml, so Dependabot alerts would miss the
+# libraries that the declared ones pull in.
+on:
+  workflow_call:
+    inputs:
+      directory:
+        description: "Directory of the Maven project, relative to the repo root"
+        type: string
+        required: false
+        default: "."
+      maven_repository_url:
+        description: >
+          Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
+          Leave empty if no extra repository is needed.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      maven_repository_username:
+        description: "Username for that repository"
+        required: false
+      maven_repository_password:
+        description: "Password or token for that repository"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # By tag, since a reusable workflow can't use this repo's actions by path.
+      - name: Set up Java and Maven
+        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
+        with:
+          maven_repository_url: ${{ inputs.maven_repository_url }}
+          maven_repository_username: ${{ secrets.maven_repository_username }}
+          maven_repository_password: ${{ secrets.maven_repository_password }}
+
+      - name: Submit the dependency tree
+        uses: advanced-security/maven-dependency-submission-action@v6
+        with:
+          directory: ${{ github.workspace }}/${{ inputs.directory }}
+          ignore-maven-wrapper: true
+          # Per directory, so a repo with several Maven projects doesn't replace one project's snapshot with another's.
+          correlator: ${{ github.workflow }}-${{ inputs.directory }}

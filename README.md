@@ -55,6 +55,10 @@ listed, other types only counted.
   repos with tests run it on pull requests, so a failing test shows up before the merge rather than in the next
   deploy. With `scan_image`, it then scans the repo's Docker image with `scan-image`. It skips Dependabot's pull
   requests, since their runs can't read the repo's secrets.
+- `.github/workflows/maven-dependency-submission.yml` — a reusable workflow that resolves the calling repo's full
+  Maven dependency tree, transitive dependencies included, and submits it to GitHub's dependency graph. GitHub
+  otherwise reads only `pom.xml`, so Dependabot alerts would miss the libraries that the declared ones pull in. The
+  repos run it on pushes to `main`, since Dependabot alerts cover the default branch only.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version tag, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to make and release changes.
@@ -164,6 +168,18 @@ test:
   uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.17
   with:
     scan_image: true # optional, also scans the Docker image the Dockerfile builds from the tested build
+    maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
+  secrets:
+    maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
+    maven_repository_password: ${{ secrets.GH_PACKAGES_TOKEN }}
+```
+
+```yaml
+# A job, not a step. Run on push to main, with permissions: contents: write
+submit-dependencies:
+  uses: Farmalogg-AS/ci/.github/workflows/maven-dependency-submission.yml@v0.17
+  with:
+    directory: . # optional, the Maven project's directory
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
