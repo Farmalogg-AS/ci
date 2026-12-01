@@ -7,8 +7,8 @@ on:
     inputs:
       scan_image:
         description: >
-          Also build the repo's Docker image after the tests, and fail on known HIGH or CRITICAL vulnerabilities in it
-          that have a fix (see the scan-image action).
+          Also build the repo's Docker image from the tested build, in a separate scan job, and fail on known HIGH or
+          CRITICAL vulnerabilities in it that have a fix (see the scan-image action).
         type: boolean
         required: false
         default: false
@@ -50,7 +50,30 @@ jobs:
       - name: Run the Maven verify phase
         run: mvn --batch-mode --update-snapshots verify
 
-      # By the tag of the release that adds scan-image, since a reusable workflow can't use this repo's actions by path.
-      - name: Scan the Docker image for vulnerabilities
+      - name: Upload the jar for the scan job
         if: inputs.scan_image
+        uses: actions/upload-artifact@v7
+        with:
+          name: scan-image-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  # A separate job, so a newly published vulnerability shows up as a failing scan rather than as failing tests.
+  scan:
+    needs: verify
+    if: inputs.scan_image
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the tested jar
+        uses: actions/download-artifact@v8
+        with:
+          name: scan-image-jar
+          path: target
+
+      # By tag, since a reusable workflow can't use this repo's actions by path.
+      - name: Scan the Docker image for vulnerabilities
         uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17

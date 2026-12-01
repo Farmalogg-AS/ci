@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.18
+
+- `maven-verify.yml` — with `scan_image`, the scan now runs in its own `scan` job, after `verify` and on the jar it
+  tested, so a newly published vulnerability fails the scan's check rather than the tests'.
+
+Consuming repos don't need to change anything. A required status check on the scan would now be named
+`<job> / scan` instead of `<job> / verify`.
+
 ## v0.17
 
 - `scan-image` — new. Builds the Docker image from the checkout, without pushing it, and scans it with Trivy. It
