@@ -7,9 +7,10 @@ Notable changes to the shared actions/scripts here, per version tag. Consuming r
 
 - `scan-image` — new. Builds the Docker image from the checkout, without pushing it, and scans it with Trivy. It
   fails on HIGH and CRITICAL vulnerabilities that have a fixed version, unless the repo's `.trivyignore` lists them.
+- `maven-verify.yml` — new `scan_image` input, which runs `scan-image` after the tests.
 
-Consuming repos don't need to change anything. To scan the image on pull requests, call `scan-image` from a job
-(see [README.md](README.md#usage)).
+Consuming repos don't need to change anything. To scan the image on pull requests, pass `scan_image: true` to
+`maven-verify.yml`, or call `scan-image` from a job that doesn't use it (see [README.md](README.md#usage)).
 
 ## v0.16
 

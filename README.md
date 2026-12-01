@@ -53,7 +53,8 @@ listed, other types only counted.
 - `.github/workflows/maven-verify.yml` — a reusable workflow that checks out the calling repo and runs
   `mvn verify`, which builds it and runs its tests, under Spring's default profile like a local run. The Kotlin
   repos with tests run it on pull requests, so a failing test shows up before the merge rather than in the next
-  deploy. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
+  deploy. With `scan_image`, it then scans the repo's Docker image with `scan-image`. It skips Dependabot's pull
+  requests, since their runs can't read the repo's secrets.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version tag, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to make and release changes.
@@ -160,8 +161,9 @@ for how to make and release changes.
 ```yaml
 # A job, not a step. Run on pull_request
 test:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.16
+  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.17
   with:
+    scan_image: true # optional, also scans the Docker image the Dockerfile builds from the tested build
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
