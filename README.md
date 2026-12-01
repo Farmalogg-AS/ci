@@ -34,6 +34,9 @@ Anything repo- or environment-specific, including credentials, is passed in as i
   authenticated Maven repository (e.g. GitHub Packages) to resolve dependencies from.
 - `.github/actions/deploy-container-app` — logs in to Azure and the container registry, builds and pushes a
   Docker image tagged with the commit hash, and deploys it to an Azure Container App.
+- `.github/actions/scan-image` — builds the Docker image from the checkout, without pushing it, and scans it with
+  Trivy for known vulnerabilities in its OS packages and application libraries. It fails on HIGH and CRITICAL ones
+  that have a fixed version, unless the repo's `.trivyignore` lists them (one vulnerability ID per line).
 - `.github/actions/kotlin-static-analysis` — runs detekt and ktlint on the Kotlin files changed since a base
   commit, and reports the findings the changes add as warning annotations (GitHub shows the first 10) and in the job
   summary. It never fails on findings. detekt findings a file already had at the base commit aren't reported, even if
@@ -149,6 +152,12 @@ for how to make and release changes.
 ```
 
 ```yaml
+# Run on pull_request, after a step that creates any file the Dockerfile copies but the checkout doesn't have
+- name: Scan the Docker image for vulnerabilities
+  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17
+```
+
+```yaml
 # A job, not a step. Run on pull_request
 test:
   uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.16
@@ -159,8 +168,8 @@ test:
     maven_repository_password: ${{ secrets.GH_PACKAGES_TOKEN }}
 ```
 
-The git actions (all but `setup-java-maven`, `deploy-container-app` and `kotlin-static-analysis`) expect the
-calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
+The git actions (all but `setup-java-maven`, `deploy-container-app`, `scan-image` and `kotlin-static-analysis`) expect
+the calling job's checkout step to use `fetch-depth: 0`, since they read tag history or merge branches. The tag actions
 also need `permissions: contents: write` to push the tag. `sync-release-branches` pushes with `push_token` instead,
 because pushes made with `GITHUB_TOKEN` don't trigger the release branches' own workflows. The token needs
 Contents and Workflows write access (the `repo` and `workflow` scopes on a classic PAT); without Workflows, GitHub

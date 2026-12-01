@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.17
+
+- `scan-image` — new. Builds the Docker image from the checkout, without pushing it, and scans it with Trivy. It
+  fails on HIGH and CRITICAL vulnerabilities that have a fixed version, unless the repo's `.trivyignore` lists them.
+
+Consuming repos don't need to change anything. To scan the image on pull requests, call `scan-image` from a job
+(see [README.md](README.md#usage)).
+
 ## v0.16
 
 - `maven-verify.yml` — new reusable workflow, which checks out the calling repo and runs `mvn verify`, so a
