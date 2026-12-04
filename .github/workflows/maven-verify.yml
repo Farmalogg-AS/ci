@@ -12,6 +12,13 @@ on:
         type: boolean
         required: false
         default: false
+      test_images:
+        description: >
+          Docker images the tests start, e.g. with Testcontainers, separated by spaces. The job pulls them in the
+          background while Maven compiles, so the tests don't wait for the pull. Leave empty if the tests start none.
+        type: string
+        required: false
+        default: ""
       maven_repository_url:
         description: >
           Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
@@ -46,6 +53,17 @@ jobs:
           maven_repository_url: ${{ inputs.maven_repository_url }}
           maven_repository_username: ${{ secrets.maven_repository_username }}
           maven_repository_password: ${{ secrets.maven_repository_password }}
+
+      # Docker joins a test's pull of the same image to this one, so a pull still running when the tests start isn't
+      # downloaded twice.
+      - name: Start pulling the test images
+        if: inputs.test_images != ''
+        env:
+          TEST_IMAGES: ${{ inputs.test_images }}
+        run: |
+          for image in $TEST_IMAGES; do
+              docker pull --quiet "$image" > /dev/null &
+          done
 
       - name: Run the Maven verify phase
         run: mvn --batch-mode --update-snapshots verify

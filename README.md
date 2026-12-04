@@ -53,9 +53,10 @@ listed, other types only counted.
 - `.github/workflows/maven-verify.yml` — a reusable workflow that checks out the calling repo and runs
   `mvn verify`, which builds it and runs its tests, under Spring's default profile like a local run. The Kotlin
   repos with tests run it on pull requests, so a failing test shows up before the merge rather than in the next
-  deploy. With `scan_image`, a separate `scan` job then builds the repo's Docker image from the tested jar and scans
-  it with `scan-image`, so a vulnerability fails its own check rather than the tests'. It skips Dependabot's pull
-  requests, since their runs can't read the repo's secrets.
+  deploy. It pulls the Docker images given in `test_images` in the background while Maven compiles, so tests that
+  start a container don't wait for the pull. With `scan_image`, a separate `scan` job then builds the repo's Docker
+  image from the tested jar and scans it with `scan-image`, so a vulnerability fails its own check rather than the
+  tests'. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
 - `.github/workflows/maven-scan.yml` — a reusable workflow that builds the calling repo's jar without running the
   tests, then builds its Docker image and scans it with `scan-image`. The repos run it on `main` every week and on
   every push, since vulnerabilities get published for what's already been tested and deployed.
@@ -172,6 +173,7 @@ test:
   uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.17
   with:
     scan_image: true # optional, also scans the Docker image the Dockerfile builds from the tested jar, in a scan job
+    test_images: mcr.microsoft.com/mssql/server:2022-latest # optional, images the tests start, separated by spaces
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}

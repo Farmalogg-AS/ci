@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.20
+
+- `maven-verify.yml` — new `test_images` input: the Docker images the tests start, e.g. with Testcontainers. The
+  `verify` job pulls them in the background while Maven compiles, so the tests don't wait for the pull.
+
+Consuming repos don't need to change anything. A repo whose tests start a container passes its image in
+`test_images` to save the pull's time.
+
 ## v0.19
 
 - `kotlin-static-analysis` — detekt's `ReturnCount` rule is off, so functions with several early returns, such as
