@@ -42,4 +42,4 @@ jobs:
         run: mvn --batch-mode --update-snapshots package -DskipTests
 
       - name: Scan the Docker image for vulnerabilities
-        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17
+        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.21

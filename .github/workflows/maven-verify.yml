@@ -94,4 +94,4 @@ jobs:
 
       # By tag, since a reusable workflow can't use this repo's actions by path.
       - name: Scan the Docker image for vulnerabilities
-        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17
+        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.21

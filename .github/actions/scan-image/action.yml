@@ -27,3 +27,6 @@ runs:
         severity: HIGH,CRITICAL
         ignore-unfixed: true
         exit-code: "1"
+        # Off: Trivy downloads its databases again whenever the cached ones are out of date, which they nearly
+        # always are, so restoring and saving the 1 GB cache only added a minute.
+        cache: false

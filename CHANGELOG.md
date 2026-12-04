@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.21
+
+- `scan-image` — no longer caches Trivy's databases. The cache was nearly always out of date, so Trivy downloaded them
+  again anyway, and restoring and saving it took about a minute. A Kotlin repo's `scan` job now takes about 85 s
+  instead of 150 s.
+
+Consuming repos don't need to change anything.
+
 ## v0.20
 
 - `maven-verify.yml` — new `test_images` input: the Docker images the tests start, e.g. with Testcontainers. The

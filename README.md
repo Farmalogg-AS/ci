@@ -164,7 +164,7 @@ for how to make and release changes.
 ```yaml
 # Run on pull_request, after a step that creates any file the Dockerfile copies but the checkout doesn't have
 - name: Scan the Docker image for vulnerabilities
-  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.17
+  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.21
 ```
 
 ```yaml
