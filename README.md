@@ -224,6 +224,8 @@ branch your changes are based on:
 
 It prints the new findings in the files changed since that branch, including uncommitted and untracked files, and
 exits 1 if there are any. It runs `detekt` and `ktlint` from `PATH`, or the commands in `$DETEKT` and `$KTLINT`.
+It prints `No changed Kotlin files.` when no Kotlin files changed. If Kotlin files changed but neither tool finds
+anything new, it prints `No new findings in the N changed Kotlin files.`.
 
 ## Scripts
 
