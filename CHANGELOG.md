@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.22
+
+- `kotlin-static-analysis` — local runs now print `No changed Kotlin files.` or
+  `No new findings in the N changed Kotlin files.` when there are no findings. GitHub's step summary output is
+  unchanged.
+
+Consuming repos need no change.
+
 ## v0.21
 
 - `scan-image` — no longer caches Trivy's databases. The cache was nearly always out of date, so Trivy downloaded them

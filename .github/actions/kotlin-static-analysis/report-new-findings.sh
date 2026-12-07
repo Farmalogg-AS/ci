@@ -57,6 +57,8 @@ done < "$tmp/changed"
 if [[ ${#files[@]} -eq 0 ]]; then
     if $github; then
         echo "No changed Kotlin files." >> "$GITHUB_STEP_SUMMARY"
+    else
+        echo "No changed Kotlin files."
     fi
     exit 0
 fi
@@ -135,6 +137,11 @@ if $github; then
     } >> "$GITHUB_STEP_SUMMARY"
 else
     awk -F '\t' '{ print $1 ":" $2 ":" $3 ": " $5 " (" $4 ")" }' "$tmp/findings"
+    if [[ $count -eq 0 ]]; then
+        files_changed="${#files[@]} changed Kotlin files"
+        [[ ${#files[@]} -eq 1 ]] && files_changed="1 changed Kotlin file"
+        echo "No new findings in the $files_changed."
+    fi
 fi
 
 if [[ $count -gt 0 ]]; then
