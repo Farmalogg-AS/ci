@@ -3,6 +3,13 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.23
+
+- `report-diff-coverage` — report uncovered changed lines in the job summary and upload the full report.
+- `maven-verify.yml` — add an opt-in `coverage` input for projects that generate a JaCoCo report.
+
+Consumers must generate a JaCoCo report and set `coverage: true` to use the Maven workflow's report.
+
 ## v0.22
 
 - `kotlin-static-analysis` — local runs now print `No changed Kotlin files.` or
