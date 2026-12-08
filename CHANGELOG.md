@@ -3,6 +3,13 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.26
+
+- `report-diff-coverage` — annotate uncovered changed lines instead of posting pull request comments.
+- `maven-verify.yml` — restore read-only token permissions.
+
+Consumers no longer need to grant `pull-requests: write` for coverage.
+
 ## v0.25
 
 - `report-diff-coverage` — fix the comment lookup when listing pull request comments.

@@ -1,5 +1,5 @@
 name: Report coverage of changed lines
-description: Report uncovered changed lines on the pull request without enforcing a coverage threshold.
+description: Annotate uncovered changed lines without enforcing a coverage threshold.
 
 inputs:
   base_ref:
@@ -48,12 +48,8 @@ runs:
         if-no-files-found: error
         retention-days: 7
 
-    - name: Report coverage on the pull request
+    - name: Annotate uncovered changed lines
       shell: bash
       env:
         ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
-        PR_NUMBER: ${{ github.event.pull_request.number }}
-        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        CAN_COMMENT: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
-        GH_TOKEN: ${{ github.token }}
-      run: bash "$GITHUB_ACTION_PATH/post-coverage-comment.sh"
+      run: python3 "$GITHUB_ACTION_PATH/annotate-coverage.py"

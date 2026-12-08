@@ -39,7 +39,8 @@ on:
         description: "Password or token for that repository"
         required: false
 
-# Inherit the caller's permissions: coverage reporting needs pull-requests: write, but other callers do not.
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -74,7 +75,7 @@ jobs:
 
       - name: Report coverage of changed lines
         if: inputs.coverage
-        uses: Farmalogg-AS/ci/.github/actions/report-diff-coverage@v0.25
+        uses: Farmalogg-AS/ci/.github/actions/report-diff-coverage@v0.26
         with:
           base_ref: ${{ github.event.pull_request.base.sha }}
           coverage_report: target/site/jacoco/jacoco.xml
