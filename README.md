@@ -70,7 +70,8 @@ for how to make and release changes.
 
 ## Usage
 
-Replace `v0.N` with the latest version tag, the top section of [CHANGELOG.md](CHANGELOG.md).
+Replace `v0.N` with the latest version tag, the top section of [CHANGELOG.md](CHANGELOG.md). The examples set every
+required input. Each `action.yml` and each workflow's `on: workflow_call` block lists all inputs, outputs and secrets.
 
 ```yaml
 - name: Create QA tag
