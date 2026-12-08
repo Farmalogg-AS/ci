@@ -58,12 +58,12 @@ listed, other types only counted.
   image from the tested jar and scans it with `scan-image`, so a vulnerability fails its own check rather than the
   tests'. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
 - `.github/workflows/maven-scan.yml` — a reusable workflow that builds the calling repo's jar without running the
-  tests, then builds its Docker image and scans it with `scan-image`. The repos run it on `main` every week and on
-  every push, since vulnerabilities get published for what's already been tested and deployed.
+  tests, then builds its Docker image and scans it with `scan-image`. The deployed Kotlin repos run it on every push to
+  `main` and every week, since vulnerabilities get published for what's already been tested and deployed.
 - `.github/workflows/maven-dependency-submission.yml` — a reusable workflow that resolves the calling repo's full
   Maven dependency tree, transitive dependencies included, and submits it to GitHub's dependency graph. GitHub
   otherwise reads only `pom.xml`, so Dependabot alerts would miss the libraries that the declared ones pull in. The
-  repos run it on pushes to `main`, since Dependabot alerts cover the default branch only.
+  Kotlin repos run it on pushes to `main`, since Dependabot alerts cover the default branch only.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version tag, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to make and release changes.
