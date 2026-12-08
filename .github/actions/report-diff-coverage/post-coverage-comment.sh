@@ -22,8 +22,8 @@ if [[ "$current_head" != "$PR_HEAD_SHA" ]]; then
     exit 0
 fi
 
-comment_id=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" \
-    --jq '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- diff-coverage -->")))] | first | .id // empty')
+comment_id=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" |
+    jq -r '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- diff-coverage -->")))] | first | .id // empty')
 if [[ -n "$comment_id" ]]; then
     gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -f "body=$(cat "$comment_file")" > /dev/null
 else

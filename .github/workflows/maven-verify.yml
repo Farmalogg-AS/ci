@@ -74,7 +74,7 @@ jobs:
 
       - name: Report coverage of changed lines
         if: inputs.coverage
-        uses: Farmalogg-AS/ci/.github/actions/report-diff-coverage@v0.24
+        uses: Farmalogg-AS/ci/.github/actions/report-diff-coverage@v0.25
         with:
           base_ref: ${{ github.event.pull_request.base.sha }}
           coverage_report: target/site/jacoco/jacoco.xml

@@ -3,6 +3,12 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.25
+
+- `report-diff-coverage` — fix the comment lookup when listing pull request comments.
+
+Consumers need no change.
+
 ## v0.24
 
 - `report-diff-coverage` — post or update a pull request comment with links to uncovered changed lines.
