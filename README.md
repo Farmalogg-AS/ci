@@ -58,21 +58,24 @@ listed, other types only counted.
   image from the tested jar and scans it with `scan-image`, so a vulnerability fails its own check rather than the
   tests'. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
 - `.github/workflows/maven-scan.yml` — a reusable workflow that builds the calling repo's jar without running the
-  tests, then builds its Docker image and scans it with `scan-image`. The repos run it on `main` every week and on
-  every push, since vulnerabilities get published for what's already been tested and deployed.
+  tests, then builds its Docker image and scans it with `scan-image`. The deployed Kotlin repos run it on every push to
+  `main` and every week, since vulnerabilities get published for what's already been tested and deployed.
 - `.github/workflows/maven-dependency-submission.yml` — a reusable workflow that resolves the calling repo's full
   Maven dependency tree, transitive dependencies included, and submits it to GitHub's dependency graph. GitHub
   otherwise reads only `pom.xml`, so Dependabot alerts would miss the libraries that the declared ones pull in. The
-  repos run it on pushes to `main`, since Dependabot alerts cover the default branch only.
+  Kotlin repos run it on pushes to `main`, since Dependabot alerts cover the default branch only.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version tag, and [CONTRIBUTING.md](CONTRIBUTING.md)
 for how to make and release changes.
 
 ## Usage
 
+Replace `v0.N` with the latest version tag, the top section of [CHANGELOG.md](CHANGELOG.md). The examples set every
+required input. Each `action.yml` and each workflow's `on: workflow_call` block lists all inputs, outputs and secrets.
+
 ```yaml
 - name: Create QA tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.N
   with:
     release_branch: ${{ vars.QA_RELEASE_BRANCH }}
 ```
@@ -80,7 +83,7 @@ for how to make and release changes.
 ```yaml
 # Right after checkout, so a bad version fails before the deploy.
 - name: Check the release tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.N
   with:
     bump: ${{ inputs.bump != 'auto' && inputs.bump || '' }}
     version: ${{ inputs.version }}
@@ -89,7 +92,7 @@ for how to make and release changes.
 # ... build and deploy, e.g. with deploy-container-app as step "deploy" ...
 
 - name: Create release tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.N
   with:
     bump: ${{ inputs.bump != 'auto' && inputs.bump || '' }} # auto-detects minor/patch when empty
     version: ${{ inputs.version }} # optional, e.g. 2.3.1, instead of bumping
@@ -99,13 +102,13 @@ for how to make and release changes.
 ```yaml
 - name: Resolve which branch is actually under QA testing
   id: qa_base
-  uses: Farmalogg-AS/ci/.github/actions/resolve-qa-base-ref@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/resolve-qa-base-ref@v0.N
   with:
     qa_release_branch: ${{ vars.QA_RELEASE_BRANCH }}
 
 - name: Merge active longtest/* branches (ephemeral, not pushed)
   id: longtest
-  uses: Farmalogg-AS/ci/.github/actions/merge-longtest-branches@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/merge-longtest-branches@v0.N
 
 # ... build and deploy, e.g. with deploy-container-app as step "deploy" ...
 
@@ -114,7 +117,7 @@ for how to make and release changes.
   run: git checkout --detach "${{ steps.qa_base.outputs.base_sha }}"
 
 - name: Create QA tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.N
   with:
     release_branch: ${{ steps.qa_base.outputs.base_ref }}
     longtest_branches: ${{ steps.longtest.outputs.merged }} # optional, listed in the tag annotation
@@ -124,14 +127,14 @@ for how to make and release changes.
 ```yaml
 # Run on pushes to main and release/v*
 - name: Sync into the next release branch
-  uses: Farmalogg-AS/ci/.github/actions/sync-release-branches@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/sync-release-branches@v0.N
   with:
     push_token: ${{ secrets.SYNC_RELEASE_BRANCHES_PAT }} # a PAT/App token, NOT the default GITHUB_TOKEN
 ```
 
 ```yaml
 - name: Set up Java and Maven
-  uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.N
   with:
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
@@ -140,7 +143,7 @@ for how to make and release changes.
 
 ```yaml
 - name: Deploy to Azure Container Apps
-  uses: Farmalogg-AS/ci/.github/actions/deploy-container-app@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/deploy-container-app@v0.N
   with:
     azure_credentials: ${{ secrets.AZURE_CREDENTIALS }}
     registry_login_server: ${{ vars.REGISTRY_LOGIN_SERVER }}
@@ -156,7 +159,7 @@ for how to make and release changes.
 - uses: actions/checkout@v7
 
 - name: Report new Kotlin static analysis findings
-  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.N
   with:
     base_ref: ${{ github.event.pull_request.base.sha }}
 ```
@@ -164,13 +167,13 @@ for how to make and release changes.
 ```yaml
 # Run on pull_request, after a step that creates any file the Dockerfile copies but the checkout doesn't have
 - name: Scan the Docker image for vulnerabilities
-  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.21
+  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.N
 ```
 
 ```yaml
 # A job, not a step. Run on pull_request
 test:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.17
+  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.N
   with:
     scan_image: true # optional, also scans the Docker image the Dockerfile builds from the tested jar, in a scan job
     test_images: mcr.microsoft.com/mssql/server:2022-latest # optional, images the tests start, separated by spaces
@@ -183,7 +186,7 @@ test:
 ```yaml
 # A job, not a step. Run on a schedule and on push to main
 scan:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-scan.yml@v0.18
+  uses: Farmalogg-AS/ci/.github/workflows/maven-scan.yml@v0.N
   with:
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
@@ -194,7 +197,7 @@ scan:
 ```yaml
 # A job, not a step. Run on push to main, with permissions: contents: write
 submit-dependencies:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-dependency-submission.yml@v0.17
+  uses: Farmalogg-AS/ci/.github/workflows/maven-dependency-submission.yml@v0.N
   with:
     directory: . # optional, the Maven project's directory
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
@@ -215,8 +218,8 @@ to, the deploy's build command, and when to tag stay in each project's own workf
 
 ## Running the static analysis locally
 
-Install detekt, ktlint and jq (`brew install detekt ktlint jq`), then run the script from a Kotlin repo, with the
-branch your changes are based on:
+Install detekt, ktlint and jq (`brew install detekt ktlint jq`), then run the script from a Kotlin repo cloned next
+to `ci`, with the branch your changes are based on:
 
 ```
 ../ci/.github/actions/kotlin-static-analysis/report-new-findings.sh origin/release/v2.4
@@ -235,6 +238,12 @@ anything new, it prints `No new findings in the N changed Kotlin files.`.
   tag. Repos without that branch get it cut from `main` first, so `main`'s changes reach TEST and QA there too
   and the repo stays on the same `vX.Y` as the rest. Repos that have the branch but not yet the new `qa.push.yml`
   still get the empty commit; it just doesn't deploy anything there.
+
+  It needs:
+  - the `gh` CLI, logged in with rights to set org variables (on a classic token, the `admin:org` scope:
+    `gh auth refresh -h github.com -s admin:org`);
+  - git credentials for `git push` (e.g. `gh auth setup-git`);
+  - push access to the release branch in every repo in `REPOS`.
 
 ### Doing it manually, without the script
 
