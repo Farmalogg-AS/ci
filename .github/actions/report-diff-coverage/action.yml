@@ -1,5 +1,5 @@
 name: Report coverage of changed lines
-description: Report uncovered changed lines in the job summary without enforcing a coverage threshold.
+description: Report uncovered changed lines on the pull request without enforcing a coverage threshold.
 
 inputs:
   base_ref:
@@ -48,8 +48,12 @@ runs:
         if-no-files-found: error
         retention-days: 7
 
-    - name: Link the full coverage report
+    - name: Report coverage on the pull request
       shell: bash
       env:
         ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
-      run: echo "[Download the full coverage report]($ARTIFACT_URL)" >> "$GITHUB_STEP_SUMMARY"
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        CAN_COMMENT: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+        GH_TOKEN: ${{ github.token }}
+      run: bash "$GITHUB_ACTION_PATH/post-coverage-comment.sh"

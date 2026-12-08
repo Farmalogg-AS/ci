@@ -7,17 +7,11 @@ if [[ ! -s "$COVERAGE_REPORT" ]]; then
 fi
 
 diff_file=$(mktemp)
-summary_file=$(mktemp)
-trap 'rm -f "$diff_file" "$summary_file"' EXIT
+trap 'rm -f "$diff_file"' EXIT
 
 git diff --no-ext-diff --unified=0 "$BASE_REF" HEAD > "$diff_file"
-args=("$COVERAGE_REPORT" --diff-file "$diff_file" --format "markdown:$summary_file")
+args=("$COVERAGE_REPORT" --diff-file "$diff_file" --format "json:$RUNNER_TEMP/diff-coverage.json")
 if [[ -n "$SOURCE_ROOT" ]]; then
     args+=(--src-roots "$SOURCE_ROOT")
 fi
 "$RUNNER_TEMP/diff-cover/bin/diff-cover" "${args[@]}" > /dev/null
-
-{
-    echo '## Coverage of changed lines'
-    sed '/^## Diff: /d' "$summary_file"
-} >> "$GITHUB_STEP_SUMMARY"

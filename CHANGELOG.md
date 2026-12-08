@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.24
+
+- `report-diff-coverage` — post or update a pull request comment with links to uncovered changed lines.
+- `maven-verify.yml` — inherit the caller's token permissions so coverage reporting can post that comment.
+
+Callers that enable coverage must grant `pull-requests: write` as well as `contents: read`. Other Maven workflow
+callers should grant `contents: read`.
+
 ## v0.23
 
 - `report-diff-coverage` — report uncovered changed lines in the job summary and upload the full report.
