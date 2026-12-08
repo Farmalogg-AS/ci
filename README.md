@@ -70,9 +70,11 @@ for how to make and release changes.
 
 ## Usage
 
+Replace `v0.N` with the latest version tag, the top section of [CHANGELOG.md](CHANGELOG.md).
+
 ```yaml
 - name: Create QA tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.N
   with:
     release_branch: ${{ vars.QA_RELEASE_BRANCH }}
 ```
@@ -80,7 +82,7 @@ for how to make and release changes.
 ```yaml
 # Right after checkout, so a bad version fails before the deploy.
 - name: Check the release tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.N
   with:
     bump: ${{ inputs.bump != 'auto' && inputs.bump || '' }}
     version: ${{ inputs.version }}
@@ -89,7 +91,7 @@ for how to make and release changes.
 # ... build and deploy, e.g. with deploy-container-app as step "deploy" ...
 
 - name: Create release tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-release-tag@v0.N
   with:
     bump: ${{ inputs.bump != 'auto' && inputs.bump || '' }} # auto-detects minor/patch when empty
     version: ${{ inputs.version }} # optional, e.g. 2.3.1, instead of bumping
@@ -99,13 +101,13 @@ for how to make and release changes.
 ```yaml
 - name: Resolve which branch is actually under QA testing
   id: qa_base
-  uses: Farmalogg-AS/ci/.github/actions/resolve-qa-base-ref@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/resolve-qa-base-ref@v0.N
   with:
     qa_release_branch: ${{ vars.QA_RELEASE_BRANCH }}
 
 - name: Merge active longtest/* branches (ephemeral, not pushed)
   id: longtest
-  uses: Farmalogg-AS/ci/.github/actions/merge-longtest-branches@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/merge-longtest-branches@v0.N
 
 # ... build and deploy, e.g. with deploy-container-app as step "deploy" ...
 
@@ -114,7 +116,7 @@ for how to make and release changes.
   run: git checkout --detach "${{ steps.qa_base.outputs.base_sha }}"
 
 - name: Create QA tag
-  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/compute-qa-tag@v0.N
   with:
     release_branch: ${{ steps.qa_base.outputs.base_ref }}
     longtest_branches: ${{ steps.longtest.outputs.merged }} # optional, listed in the tag annotation
@@ -124,14 +126,14 @@ for how to make and release changes.
 ```yaml
 # Run on pushes to main and release/v*
 - name: Sync into the next release branch
-  uses: Farmalogg-AS/ci/.github/actions/sync-release-branches@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/sync-release-branches@v0.N
   with:
     push_token: ${{ secrets.SYNC_RELEASE_BRANCHES_PAT }} # a PAT/App token, NOT the default GITHUB_TOKEN
 ```
 
 ```yaml
 - name: Set up Java and Maven
-  uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.N
   with:
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
@@ -140,7 +142,7 @@ for how to make and release changes.
 
 ```yaml
 - name: Deploy to Azure Container Apps
-  uses: Farmalogg-AS/ci/.github/actions/deploy-container-app@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/deploy-container-app@v0.N
   with:
     azure_credentials: ${{ secrets.AZURE_CREDENTIALS }}
     registry_login_server: ${{ vars.REGISTRY_LOGIN_SERVER }}
@@ -156,7 +158,7 @@ for how to make and release changes.
 - uses: actions/checkout@v7
 
 - name: Report new Kotlin static analysis findings
-  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.15
+  uses: Farmalogg-AS/ci/.github/actions/kotlin-static-analysis@v0.N
   with:
     base_ref: ${{ github.event.pull_request.base.sha }}
 ```
@@ -164,13 +166,13 @@ for how to make and release changes.
 ```yaml
 # Run on pull_request, after a step that creates any file the Dockerfile copies but the checkout doesn't have
 - name: Scan the Docker image for vulnerabilities
-  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.21
+  uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.N
 ```
 
 ```yaml
 # A job, not a step. Run on pull_request
 test:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.17
+  uses: Farmalogg-AS/ci/.github/workflows/maven-verify.yml@v0.N
   with:
     scan_image: true # optional, also scans the Docker image the Dockerfile builds from the tested jar, in a scan job
     test_images: mcr.microsoft.com/mssql/server:2022-latest # optional, images the tests start, separated by spaces
@@ -183,7 +185,7 @@ test:
 ```yaml
 # A job, not a step. Run on a schedule and on push to main
 scan:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-scan.yml@v0.18
+  uses: Farmalogg-AS/ci/.github/workflows/maven-scan.yml@v0.N
   with:
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
@@ -194,7 +196,7 @@ scan:
 ```yaml
 # A job, not a step. Run on push to main, with permissions: contents: write
 submit-dependencies:
-  uses: Farmalogg-AS/ci/.github/workflows/maven-dependency-submission.yml@v0.17
+  uses: Farmalogg-AS/ci/.github/workflows/maven-dependency-submission.yml@v0.N
   with:
     directory: . # optional, the Maven project's directory
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
