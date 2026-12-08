@@ -239,6 +239,12 @@ anything new, it prints `No new findings in the N changed Kotlin files.`.
   and the repo stays on the same `vX.Y` as the rest. Repos that have the branch but not yet the new `qa.push.yml`
   still get the empty commit; it just doesn't deploy anything there.
 
+  It needs:
+  - the `gh` CLI, logged in with rights to set org variables (on a classic token, the `admin:org` scope:
+    `gh auth refresh -h github.com -s admin:org`);
+  - git credentials for `git push` (e.g. `gh auth setup-git`);
+  - push access to the release branch in every repo in `REPOS`.
+
 ### Doing it manually, without the script
 
 1. Update the `QA_RELEASE_BRANCH` org variable (Settings → Organization → Secrets and variables → Actions →
