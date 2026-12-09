@@ -218,11 +218,11 @@ to, the deploy's build command, and when to tag stay in each project's own workf
 
 ## Running the static analysis locally
 
-Install detekt, ktlint and jq (`brew install detekt ktlint jq`), then run the script from a Kotlin repo cloned next
-to `ci`, with the branch your changes are based on:
+Install detekt, ktlint and jq (`brew install detekt ktlint jq`), then run the script from the Kotlin repo you
+changed, with the branch your changes are based on:
 
 ```
-../ci/.github/actions/kotlin-static-analysis/report-new-findings.sh origin/release/v2.4
+<path to ci>/.github/actions/kotlin-static-analysis/report-new-findings.sh origin/release/v2.4
 ```
 
 It prints the new findings in the files changed since that branch, including uncommitted and untracked files, and
