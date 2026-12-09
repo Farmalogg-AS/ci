@@ -3,6 +3,13 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.27
+
+- Remove `report-diff-coverage` and the `coverage` input from `maven-verify.yml`.
+
+Before upgrading, consumers must remove calls to `report-diff-coverage` and the `coverage` input from Maven workflow
+calls. Existing version tags retain the coverage reporting code.
+
 ## v0.26
 
 - `report-diff-coverage` — annotate uncovered changed lines instead of posting pull request comments.

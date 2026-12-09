@@ -19,11 +19,6 @@ on:
         type: string
         required: false
         default: ""
-      coverage:
-        description: Report changed-line coverage from target/site/jacoco.
-        type: boolean
-        required: false
-        default: false
       maven_repository_url:
         description: >
           Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
@@ -72,15 +67,6 @@ jobs:
 
       - name: Run the Maven verify phase
         run: mvn --batch-mode --update-snapshots verify
-
-      - name: Report coverage of changed lines
-        if: inputs.coverage
-        uses: Farmalogg-AS/ci/.github/actions/report-diff-coverage@v0.26
-        with:
-          base_ref: ${{ github.event.pull_request.base.sha }}
-          coverage_report: target/site/jacoco/jacoco.xml
-          html_report: target/site/jacoco
-          source_root: src/main/kotlin
 
       - name: Upload the jar for the scan job
         if: inputs.scan_image
