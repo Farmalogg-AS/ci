@@ -10,4 +10,5 @@ coding standards) aren't loaded automatically, so read them before you start.
 ## Critical rules
 
 - This repo is public: never add secrets or infrastructure names (see `CONTRIBUTING.md`).
-- Never create or push tags; other repos run these actions by version tag, so releasing is left to the human.
+- When `CHANGELOG.md`'s top version has no tag yet, release it as `CONTRIBUTING.md` says, once your commits are on
+  `origin/main`.
