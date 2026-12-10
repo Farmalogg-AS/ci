@@ -38,7 +38,7 @@ jobs:
 
       # By tag, since a reusable workflow can't use this repo's actions by path.
       - name: Set up Java and Maven
-        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.15
+        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.21
         with:
           maven_repository_url: ${{ inputs.maven_repository_url }}
           maven_repository_username: ${{ secrets.maven_repository_username }}
