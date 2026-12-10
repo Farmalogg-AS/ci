@@ -15,9 +15,9 @@ this repo: other repos run these actions by version tag, so every tag is a publi
 - In the changelog entry, call out anything consuming repos must change when they bump to that version (e.g. a
   new required input, or a changed tag format).
 - The reusable workflows use this repo's actions by version tag, since a reusable workflow can't use them by path.
-  So a change to an action reaches a workflow only after its release, when Dependabot bumps that tag, and reaches
-  the calling repos only in the ci release after that. A workflow can start using a new action in the same release
-  by pointing at that release's upcoming tag; it then only works once that tag exists.
+  In every release, point all of these pins at that release's upcoming tag (`grep -rn "Farmalogg-AS/ci/" .github`),
+  changed action or not, so a pin always names the version of the actions the workflow runs. Commit that before
+  tagging; the pins only work once the tag exists, which matters only when testing a workflow from a branch.
 - To try out a change before releasing it, point a consuming repo's feature branch at your branch or commit
   (`uses: Farmalogg-AS/ci/.github/actions/<action>@<branch-or-sha>`), and switch it back to a version tag before
   merging.
@@ -33,7 +33,8 @@ new version. After merging them:
 
 ## Releasing a version
 
-- Tag the commit on `main` with the next version, as an annotated tag summarising the release, and push it:
+- Point the pins on this repo's own actions at the new version (see [Making a change](#making-a-change)), then
+  tag the commit on `main` with it, as an annotated tag summarising the release, and push it:
   `git tag -a v0.N -m "<summary>"`, then `git push origin v0.N`. While on `v0.x`, bump the minor number
   for every release, including breaking ones.
 - Keep the annotation a one-line summary of what the version changes, e.g.
