@@ -3,6 +3,14 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.29
+
+- `sync-release-branches` — a push to `main` also merges `main` into every `longtest/*` branch and pushes it. A
+  conflict fails the job for that branch only; rework that branch's own commits so it merges cleanly.
+
+Consumers need no change. Each `longtest/*` push triggers its QA deploy, and `push_token` must be allowed to push to
+`longtest/*` branches.
+
 ## v0.28
 
 - `merge-longtest-branches` — the conflict error now says to rework the `longtest/*` branch's own commits until it

@@ -4,7 +4,8 @@ description: >
   release/vX.Y into the next higher one. The push triggers the target's own workflows, this sync included, so
   changes cascade up through every later release. Skips shipped release branches (already merged into main),
   so they aren't pushed and redeployed. On a merge conflict the job fails, and the cascade stops there until
-  someone merges by hand and pushes.
+  someone merges by hand and pushes. A push to main also merges main into every longtest/* branch, so they don't
+  drift; a conflict there fails the job for that branch only, and its owner reworks the branch's own commits.
 
 inputs:
   push_token:
@@ -80,3 +81,29 @@ runs:
 
         # Drop the GITHUB_TOKEN auth header actions/checkout persists, so the push uses push_token.
         git -c http.https://github.com/.extraheader= push origin "$TARGET"
+
+    - if: ${{ !cancelled() && github.ref_name == 'main' }}
+      shell: bash
+      run: |
+        git fetch origin main '+refs/heads/longtest/*:refs/remotes/origin/longtest/*'
+
+        FAILED=0
+        for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/longtest/*); do
+            TARGET="${ref#origin/}"
+            if git merge-base --is-ancestor origin/main "$ref"; then
+                echo "::notice::$TARGET already contains main, nothing to sync"
+                continue
+            fi
+
+            echo "::notice::Syncing main into $TARGET"
+            git checkout -q -B "$TARGET" "$ref"
+            if ! git merge --no-ff --no-edit origin/main; then
+                git merge --abort
+                echo "::error::Conflict syncing main into $TARGET — rework that branch's own commits so it merges cleanly, and push"
+                FAILED=1
+                continue
+            fi
+            git -c http.https://github.com/.extraheader= push origin "$TARGET" || FAILED=1
+        done
+
+        exit $FAILED

@@ -29,7 +29,8 @@ Anything repo- or environment-specific, including credentials, is passed in as i
 - `.github/actions/sync-release-branches` — merges the pushed branch into the next release branch:
   `main` into the lowest `release/vX.Y`, a release branch into the next higher one. Its push retriggers that
   branch's own CI, including this sync, so changes cascade up through every later release. Skips release
-  branches already merged into `main` (shipped), so shipping a release doesn't push and redeploy it again.
+  branches already merged into `main` (shipped), so shipping a release doesn't push and redeploy it again. A push to
+  `main` also merges `main` into every `longtest/*` branch; a conflict fails the job for that branch only.
 - `.github/actions/setup-java-maven` — installs a JDK with Maven caching, and optionally configures an
   authenticated Maven repository (e.g. GitHub Packages) to resolve dependencies from.
 - `.github/actions/deploy-container-app` — logs in to Azure and the container registry, builds and pushes a
