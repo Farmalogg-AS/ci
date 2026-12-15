@@ -28,7 +28,7 @@ runs:
         for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/longtest/*); do
             echo "::notice::Merging $ref into the ephemeral QA integration build"
             if ! git merge --no-ff --no-edit "$ref"; then
-                echo "::error::Conflict merging $ref into QA — resolve it on that branch (merge the QA base in) and push again"
+                echo "::error::Conflict merging $ref into QA — change that branch's own commits so it merges cleanly into QA, and push again"
                 exit 1
             fi
             MERGED+=("${ref#origin/}@$(git rev-parse "$ref")")

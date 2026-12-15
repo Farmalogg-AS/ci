@@ -3,6 +3,13 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.28
+
+- `merge-longtest-branches` — the conflict error now says to rework the `longtest/*` branch's own commits until it
+  merges cleanly into QA, and no longer suggests merging the QA base into it.
+
+Consumers need no change.
+
 ## v0.27
 
 - Remove `report-diff-coverage` and the `coverage` input from `maven-verify.yml`.
