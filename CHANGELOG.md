@@ -3,6 +3,16 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.30
+
+- `sync-release-branches` — merges `main` into the `longtest/*` branches before the release sync, so the release
+  branch's push is the last and its QA build already contains them. The release sync now runs even when a longtest
+  merge conflicts.
+
+Consumers need no change, but should skip the QA deploy for the sync's own longtest merges (a `longtest/*` push whose
+head commit is authored by `github-actions`), so one `main` push starts one QA build:
+`github.event.head_commit.author.name != 'github-actions'` in `qa.push.yml`.
+
 ## v0.29
 
 - `sync-release-branches` — a push to `main` also merges `main` into every `longtest/*` branch and pushes it. A
