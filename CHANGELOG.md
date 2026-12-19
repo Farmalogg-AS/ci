@@ -3,6 +3,11 @@
 Notable changes to the shared actions/scripts here, per version tag. Consuming repos pin to a tag (e.g.
 `@v0.1`) rather than `@main`; bump the pinned ref deliberately after checking what changed.
 
+## v0.31
+
+- `scan-image` — a `report_file` input writes every HIGH and CRITICAL finding, fixed or not, to a JSON file and doesn't
+  fail on findings. Without it the action behaves as before.
+
 ## v0.30
 
 - `sync-release-branches` — merges `main` into the `longtest/*` branches before the release sync, so the release

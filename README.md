@@ -37,7 +37,8 @@ Anything repo- or environment-specific, including credentials, is passed in as i
   Docker image tagged with the commit hash, and deploys it to an Azure Container App.
 - `.github/actions/scan-image` — builds the Docker image from the checkout, without pushing it, and scans it with
   Trivy for known vulnerabilities in its OS packages and application libraries. It fails on HIGH and CRITICAL ones
-  that have a fixed version, unless the repo's `.trivyignore` lists them (one vulnerability ID per line).
+  that have a fixed version, unless the repo's `.trivyignore` lists them (one vulnerability ID per line). With
+  `report_file`, it instead writes every HIGH and CRITICAL finding, fixed or not, to that JSON file and doesn't fail.
 - `.github/actions/kotlin-static-analysis` — runs detekt and ktlint on the Kotlin files changed since a base
   commit, and reports the findings the changes add as warning annotations (GitHub shows the first 10) and in the job
   summary. It never fails on findings. detekt findings a file already had at the base commit aren't reported, even if
