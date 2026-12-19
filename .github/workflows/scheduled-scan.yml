@@ -68,7 +68,7 @@ jobs:
       # By tag, since a reusable workflow can't use this repo's actions by path.
       - name: Set up Java and Maven
         if: inputs.ecosystem == 'maven'
-        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.30
+        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.31
         with:
           maven_repository_url: ${{ inputs.maven_repository_url }}
           maven_repository_username: ${{ secrets.maven_repository_username }}
@@ -85,7 +85,7 @@ jobs:
         run: touch $EMPTY_FILES
 
       - name: Scan the Docker image for vulnerabilities
-        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.30
+        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.31
         with:
           report_file: trivy.json
 
