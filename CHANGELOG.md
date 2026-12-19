@@ -7,6 +7,12 @@ Notable changes to the shared actions/scripts here, per version tag. Consuming r
 
 - `scan-image` — a `report_file` input writes every HIGH and CRITICAL finding, fixed or not, to a JSON file and doesn't
   fail on findings. Without it the action behaves as before.
+- `scheduled-scan.yml` — a new reusable workflow that scans `main` and every `release/v*` and `longtest/*` branch of the
+  calling repo's image and uploads each branch's HIGH and CRITICAL findings as a `vulnerability-scan-*` artifact. It
+  fails only when a branch can't be scanned.
+
+Consumers need no change. To scan daily, call `scheduled-scan.yml` on a schedule, and run `maven-scan.yml` on push to
+`main` only.
 
 ## v0.30
 
