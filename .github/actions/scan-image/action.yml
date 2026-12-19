@@ -2,13 +2,19 @@ name: Scan a Docker image for vulnerabilities
 description: >
   Builds a Docker image from the checkout, without pushing it, and scans it with Trivy for known vulnerabilities in
   its OS packages and application libraries. Fails on HIGH and CRITICAL ones that have a fixed version, unless the
-  repo's .trivyignore lists them.
+  repo's .trivyignore lists them. With report_file, writes every HIGH and CRITICAL one to that file instead of failing.
 
 inputs:
   context:
     description: "Docker build context, relative to the workspace"
     required: false
     default: "."
+  report_file:
+    description: >
+      Path to write a JSON report of every HIGH and CRITICAL finding to, fixed or not. When set, the action doesn't
+      fail on findings, so the caller can read the report instead.
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -25,8 +31,10 @@ runs:
       with:
         image-ref: scan-image:local
         severity: HIGH,CRITICAL
-        ignore-unfixed: true
-        exit-code: "1"
+        ignore-unfixed: ${{ inputs.report_file == '' }}
+        format: ${{ inputs.report_file == '' && 'table' || 'json' }}
+        output: ${{ inputs.report_file }}
+        exit-code: ${{ inputs.report_file == '' && '1' || '0' }}
         # Off: Trivy downloads its databases again whenever the cached ones are out of date, which they nearly
         # always are, so restoring and saving the 1 GB cache only added a minute.
         cache: false

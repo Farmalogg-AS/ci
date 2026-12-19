@@ -37,7 +37,8 @@ Anything repo- or environment-specific, including credentials, is passed in as i
   Docker image tagged with the commit hash, and deploys it to an Azure Container App.
 - `.github/actions/scan-image` — builds the Docker image from the checkout, without pushing it, and scans it with
   Trivy for known vulnerabilities in its OS packages and application libraries. It fails on HIGH and CRITICAL ones
-  that have a fixed version, unless the repo's `.trivyignore` lists them (one vulnerability ID per line).
+  that have a fixed version, unless the repo's `.trivyignore` lists them (one vulnerability ID per line). With
+  `report_file`, it instead writes every HIGH and CRITICAL finding, fixed or not, to that JSON file and doesn't fail.
 - `.github/actions/kotlin-static-analysis` — runs detekt and ktlint on the Kotlin files changed since a base
   commit, and reports the findings the changes add as warning annotations (GitHub shows the first 10) and in the job
   summary. It never fails on findings. detekt findings a file already had at the base commit aren't reported, even if
@@ -60,7 +61,12 @@ listed, other types only counted.
   tests'. It skips Dependabot's pull requests, since their runs can't read the repo's secrets.
 - `.github/workflows/maven-scan.yml` — a reusable workflow that builds the calling repo's jar without running the
   tests, then builds its Docker image and scans it with `scan-image`. The deployed Kotlin repos run it on every push to
-  `main` and every week, since vulnerabilities get published for what's already been tested and deployed.
+  `main`, so a vulnerability the merge brings in fails a check right away.
+- `.github/workflows/scheduled-scan.yml` — a reusable workflow that scans `main` and every `release/v*` and `longtest/*`
+  branch of the calling repo, found at run time, and uploads each one's HIGH and CRITICAL findings (fixed or not) as a
+  `vulnerability-scan-*` artifact, for the repo that tracks them to download. With `ecosystem: maven` it builds the jar
+  first. The deployed repos run it every day, since vulnerabilities get published for what's already
+  deployed or about to ship. It fails only when a branch can't be scanned, not on findings.
 - `.github/workflows/maven-dependency-submission.yml` — a reusable workflow that resolves the calling repo's full
   Maven dependency tree, transitive dependencies included, and submits it to GitHub's dependency graph. GitHub
   otherwise reads only `pom.xml`, so Dependabot alerts would miss the libraries that the declared ones pull in. The
@@ -185,10 +191,23 @@ test:
 ```
 
 ```yaml
-# A job, not a step. Run on a schedule and on push to main
+# A job, not a step. Run on push to main
 scan:
   uses: Farmalogg-AS/ci/.github/workflows/maven-scan.yml@v0.N
   with:
+    maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
+  secrets:
+    maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}
+    maven_repository_password: ${{ secrets.GH_PACKAGES_TOKEN }}
+```
+
+```yaml
+# A job, not a step. Run on a daily schedule
+scheduled-scan:
+  uses: Farmalogg-AS/ci/.github/workflows/scheduled-scan.yml@v0.N
+  with:
+    ecosystem: maven # or npm
+    empty_files: .env # optional, files the Dockerfile copies that the deploys write
     maven_repository_url: https://maven.pkg.github.com/<owner>/<repo> # omit if no extra repository is needed
   secrets:
     maven_repository_username: ${{ secrets.GH_PACKAGES_USERNAME }}

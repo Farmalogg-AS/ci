@@ -1,0 +1,105 @@
+name: Scheduled scan
+
+# Reusable workflow: scans `main` and every release/v* and longtest/* branch of the calling repo for known
+# vulnerabilities, and uploads each branch's HIGH and CRITICAL findings, fixed or not, as a `vulnerability-scan-*`
+# artifact for the repo that tracks them to download. It doesn't fail on findings, only when a branch can't be scanned.
+on:
+  workflow_call:
+    inputs:
+      ecosystem:
+        description: '"maven" builds the jar before the image scan; "npm" scans the image as the Dockerfile builds it'
+        type: string
+        required: true
+      empty_files:
+        description: "Space-separated files to create empty before the image build, e.g. ones the deploys write"
+        type: string
+        required: false
+        default: ""
+      maven_repository_url:
+        description: >
+          Extra Maven repository to resolve dependencies from, e.g. "https://maven.pkg.github.com/<owner>/<repo>".
+          Leave empty if no extra repository is needed.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      maven_repository_username:
+        description: "Username for the extra Maven repository"
+        required: false
+      maven_repository_password:
+        description: "Password or token for the extra Maven repository"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  branches:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: List the branches to scan
+        id: list
+        run: |
+          matrix=$(git ls-remote --heads origin \
+            | sed 's#.*refs/heads/##' \
+            | grep -E '^(main|release/v.*|longtest/.*)$' \
+            | jq -R . | jq -sc .)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  scan:
+    needs: branches
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # Each job downloads Trivy's database, which a registry may rate-limit.
+      max-parallel: 6
+      matrix:
+        branch: ${{ fromJSON(needs.branches.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.branch }}
+
+      # By tag, since a reusable workflow can't use this repo's actions by path.
+      - name: Set up Java and Maven
+        if: inputs.ecosystem == 'maven'
+        uses: Farmalogg-AS/ci/.github/actions/setup-java-maven@v0.31
+        with:
+          maven_repository_url: ${{ inputs.maven_repository_url }}
+          maven_repository_username: ${{ secrets.maven_repository_username }}
+          maven_repository_password: ${{ secrets.maven_repository_password }}
+
+      - name: Build the jar
+        if: inputs.ecosystem == 'maven'
+        run: mvn --batch-mode --update-snapshots package -DskipTests
+
+      - name: Create the empty files
+        if: inputs.empty_files != ''
+        env:
+          EMPTY_FILES: ${{ inputs.empty_files }}
+        run: touch $EMPTY_FILES
+
+      - name: Scan the Docker image for vulnerabilities
+        uses: Farmalogg-AS/ci/.github/actions/scan-image@v0.31
+        with:
+          report_file: trivy.json
+
+      - name: Collect the findings
+        env:
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          jq --arg branch "$BRANCH" '{branch: $branch, findings: [.Results[]?.Vulnerabilities[]?
+               | {id: .VulnerabilityID, package: .PkgName, installed: .InstalledVersion,
+                  fixed: (.FixedVersion // ""), severity: .Severity, source: "trivy"}] | unique}' \
+            trivy.json > branch-result.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vulnerability-scan-${{ strategy.job-index }}
+          path: branch-result.json
+          retention-days: 7
